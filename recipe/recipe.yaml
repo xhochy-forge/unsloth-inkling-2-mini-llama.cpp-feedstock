@@ -10,8 +10,8 @@ package:
   version: ${{ version }}
 
 source:
-  git: https://github.com/danielhanchen/llama.cpp
-  rev: "fb9ddb92df2c4f71417172626e86d7e6bfe55a96"
+  git: https://github.com/unslothai/llama.cpp
+  rev: "a5aa5bacbc2bda2478ee2985d42f36211ffc7da9"
   patches:
     - disable-spirv-opt-for-unsupported-vulkan-shaders.patch
 
@@ -19,12 +19,16 @@ build:
   # See https://conda-forge.org/docs/user/tipsandtricks/#installing-cuda-enabled-packages-like-tensorflow-and-pytorch
   # Similar to https://github.com/conda-forge/jaxlib-feedstock/blob/4471f8d7b0096942f228a9c5a4324bfa75139e22/recipe/recipe.yaml#L22
   number: ${{ build if cuda_compiler_version == "None" else build + 200 }}
-  string: 'unsloth_inkling_{%- if cuda_compiler_version != "None" -%}cuda${{ cuda_compiler_version | replace(".", "") }}_h${{ hash }}_${{ build }}{%- elif (osx and x86_64) or cuda_compiler_version == "None" -%}cpu_${{ blas_impl }}_h${{ hash }}_${{ build }}{%- elif osx and arm64 -%}mps_h${{ hash }}_${{ build }}{%- endif -%}'
+  string: 'unsloth_inkling_2_mini_{%- if cuda_compiler_version != "None" -%}cuda${{ cuda_compiler_version | replace(".", "") }}_h${{ hash }}_${{ build }}{%- elif (osx and x86_64) or cuda_compiler_version == "None" -%}cpu_${{ blas_impl }}_h${{ hash }}_${{ build }}{%- elif osx and arm64 -%}mps_h${{ hash }}_${{ build }}{%- endif -%}'
   skip: (osx and x86_64) or win
 
   script:
     - if: unix
       then: |
+        pushd tools/ui
+        npm ci
+        npm run build
+        popd
         # This is a hotfix for https://github.com/NVIDIA/cccl/issues/4967, backporting
         # https://github.com/NVIDIA/cccl/pull/4972 on the fly for the installed headers
         # The fix is not necessary anymore for cccl >= 3.0.0 and CUDA >= 13.0
@@ -181,6 +185,7 @@ requirements:
     - git
     - ninja
     - pkgconfig
+    - nodejs
   host:
     - openssl >=3.0
     - if: linux or win
@@ -330,9 +335,9 @@ tests:
                 - cuda-version ${{ cuda_compiler_version }}
 
 about:
-  homepage: https://github.com/danielhanchen/llama.cpp/tree/add-inkling
-  repository: https://github.com/danielhanchen/llama.cpp/tree/add-inkling
-  summary: Port of Facebook's LLaMA model in C/C++ (build of https://github.com/danielhanchen/llama.cpp/tree/add-inkling)
+  homepage: https://github.com/unslothai/llama.cpp
+  repository: https://github.com/unslothai/llama.cpp
+  summary: Port of Facebook's LLaMA model in C/C++ (build of https://github.com/unslothai/llama.cpp)
   license: MIT
   license_file: LICENSE
 
